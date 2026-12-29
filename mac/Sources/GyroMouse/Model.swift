@@ -25,21 +25,21 @@ final class Model: ObservableObject {
         }
     }
 
-    let server: URL
+    /// Address of the relay; everyone runs their own, so there is no default.
+    @Published private(set) var server: URL?
     private let relay = Relay()
     private let injector = Injector()
     private var peers: [UInt32: Peer] = [:]
     private var timer: Timer?
     private var activity: NSObjectProtocol?
 
-    var link: String { "\(server.absoluteString)/#k=\(pairing.token)" }
+    var link: String? { server.map { "\($0.absoluteString)/#k=\(pairing.token)" } }
 
     init() {
-        let configured = ProcessInfo.processInfo.environment["GYROMOUSE_SERVER"]
-            ?? UserDefaults.standard.string(forKey: "server")
-            ?? Bundle.main.object(forInfoDictionaryKey: "GyroMouseServer") as? String
-            ?? "http://localhost:5173"
-        server = URL(string: configured.trimmingCharacters(in: CharacterSet(charactersIn: "/")))!
+        server = [ProcessInfo.processInfo.environment["GYROMOUSE_SERVER"],
+                  UserDefaults.standard.string(forKey: "server"),
+                  Bundle.main.object(forInfoDictionaryKey: "GyroMouseServer") as? String]
+            .lazy.compactMap { $0.flatMap(Self.address) }.first
 
         // App Nap would delay input while the app has no window
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
@@ -69,11 +69,39 @@ final class Model: ObservableObject {
         }
         connect()
         if ProcessInfo.processInfo.environment["GYROMOUSE_DRYRUN"] != nil {
-            FileHandle.standardError.write(Data("LINK \(link)\n".utf8))
+            FileHandle.standardError.write(Data("LINK \(link ?? "-")\n".utf8))
         }
     }
 
+    /// Accepts what people paste: with or without https://, with a path or a pairing key.
+    static func address(_ text: String) -> URL? {
+        var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty { return nil }
+        if !text.contains("://") { text = "https://" + text }
+        guard let input = URLComponents(string: text), let scheme = input.scheme?.lowercased(),
+              let host = input.host, host.contains(".") || host == "localhost" else { return nil }
+        // the key travels in the link, so plain http is only for local development
+        guard scheme == "https" || (scheme == "http" && host == "localhost") else { return nil }
+        var parts = URLComponents()
+        parts.scheme = scheme
+        parts.host = host
+        parts.port = input.port
+        return parts.url
+    }
+
+    /// Returns false if the text is not a usable server address.
+    func setServer(_ text: String) -> Bool {
+        guard let url = Self.address(text) else { return false }
+        UserDefaults.standard.set(url.absoluteString, forKey: "server")
+        dropAll()
+        online = false
+        server = url
+        connect()
+        return true
+    }
+
     private func connect() {
+        guard let server else { return }
         var parts = URLComponents(url: server, resolvingAgainstBaseURL: false)!
         parts.scheme = server.scheme == "http" ? "ws" : "wss"
         parts.path = "/ws/\(pairing.roomID)"

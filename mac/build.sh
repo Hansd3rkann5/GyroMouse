@@ -2,7 +2,8 @@
 # Builds GyroMouse.app.  Usage: ./build.sh [--install]
 set -euo pipefail
 cd "$(dirname "$0")"
-SERVER="$(cat server.txt 2>/dev/null || echo http://localhost:5173)"
+# Optional: a relay address to bake in. Without it, the app asks for one in its menu.
+SERVER="$(cat server.txt 2>/dev/null || true)"
 
 swift build -c release
 APP=build/GyroMouse.app
@@ -41,4 +42,4 @@ if [ "${1:-}" = "--install" ]; then
   cp -R "$APP" /Applications/
   open /Applications/GyroMouse.app
 fi
-echo "OK: $APP ($SERVER)"
+echo "OK: $APP (${SERVER:-Server wird im Menü eingetragen})"

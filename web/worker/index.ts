@@ -7,9 +7,7 @@ const MAX_FRAME = 128 * 1024;
 
 type Attachment = { role: "host" | "client"; id: number; replaced?: boolean };
 
-interface Env {
-	ROOM: DurableObjectNamespace<Room>;
-}
+type Env = Record<string, never>;
 
 export class Room extends DurableObject<Env> {
 	constructor(ctx: DurableObjectState, env: Env) {
@@ -107,12 +105,14 @@ function close(ws: WebSocket, code: number, reason: string) {
 }
 
 export default {
-	async fetch(request: Request, env: Env): Promise<Response> {
+	async fetch(request: Request, _env: Env, ctx: ExecutionContext): Promise<Response> {
 		const match = new URL(request.url).pathname.match(/^\/ws\/([0-9a-f]{32})$/);
 		if (!match) return new Response("Not found", { status: 404 });
 		if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
 			return new Response("Expected WebSocket", { status: 426 });
 		}
-		return env.ROOM.get(env.ROOM.idFromName(match[1])).fetch(request);
+		// ctx.exports instead of a binding, so the Worker can be deployed under any name
+		const rooms = (ctx as unknown as { exports: { Room: DurableObjectNamespace<Room> } }).exports.Room;
+		return rooms.get(rooms.idFromName(match[1])).fetch(request);
 	},
 } satisfies ExportedHandler<Env>;

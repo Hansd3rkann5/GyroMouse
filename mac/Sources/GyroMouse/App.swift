@@ -19,13 +19,16 @@ struct MenuView: View {
     @ObservedObject var model: Model
     @State private var copied = false
     @State private var confirmReset = false
+    @State private var editingServer = false
+    @State private var serverText = ""
+    @State private var serverInvalid = false
 
     var body: some View {
         GlassEffectContainer(spacing: 10) {
             VStack(spacing: 10) {
                 header
                 if !model.trusted { permission }
-                pairing
+                if model.server == nil || editingServer { serverSetup } else { pairing }
                 controls
             }
         }
@@ -55,6 +58,7 @@ struct MenuView: View {
     }
 
     private var statusText: String {
+        if model.server == nil { return "Noch kein Server eingetragen" }
         if !model.online { return "Verbinde mit dem Server…" }
         if model.paused { return "Pausiert" }
         if model.devices.isEmpty { return "Bereit – warte auf dein iPhone" }
@@ -74,9 +78,40 @@ struct MenuView: View {
         .glassEffect(.regular.tint(.orange.opacity(0.35)), in: .rect(cornerRadius: 18))
     }
 
+    private var serverSetup: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Eigener Server").font(.subheadline.bold())
+            Text("Die Adresse deines Cloudflare-Workers, z. B. gyromouse.dein-name.workers.dev.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            TextField("Adresse", text: $serverText)
+                .textFieldStyle(.roundedBorder)
+                .autocorrectionDisabled()
+                .onSubmit(saveServer)
+            if serverInvalid {
+                Text("Das ist keine gültige https-Adresse.").font(.caption).foregroundStyle(.red)
+            }
+            HStack {
+                Button("Speichern", action: saveServer).buttonStyle(.glassProminent)
+                if model.server != nil {
+                    Button("Abbrechen") { editingServer = false }.buttonStyle(.glass)
+                }
+                Spacer()
+                Link("Anleitung", destination: URL(string: "https://github.com/Hansd3rkann5/GyroMouse#einrichten")!)
+                    .font(.caption)
+            }
+        }
+        .padding(12)
+        .glassEffect(.regular, in: .rect(cornerRadius: 18))
+    }
+
+    private func saveServer() {
+        serverInvalid = !model.setServer(serverText)
+        if !serverInvalid { editingServer = false }
+    }
+
     private var pairing: some View {
         VStack(spacing: 10) {
-            if let image = qrCode(model.link) {
+            if let link = model.link, let image = qrCode(link) {
                 Image(nsImage: image)
                     .interpolation(.none).resizable().frame(width: 190, height: 190)
                     .padding(10)
@@ -86,7 +121,7 @@ struct MenuView: View {
                 .font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary)
             Button {
                 NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(model.link, forType: .string)
+                NSPasteboard.general.setString(model.link ?? "", forType: .string)
                 copied = true
                 Task { try? await Task.sleep(for: .seconds(2)); copied = false }
             } label: {
@@ -105,6 +140,19 @@ struct MenuView: View {
                    isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                 .toggleStyle(.switch).controlSize(.small)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            if let server = model.server, !editingServer {
+                HStack {
+                    Text(server.host() ?? server.absoluteString).font(.caption).foregroundStyle(.secondary)
+                        .lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Button("Ändern") {
+                        serverText = server.absoluteString
+                        serverInvalid = false
+                        editingServer = true
+                    }
+                    .buttonStyle(.link).font(.caption)
+                }
+            }
             if confirmReset {
                 Text("Alle gekoppelten Geräte müssen danach neu scannen.").font(.caption)
                 HStack {
