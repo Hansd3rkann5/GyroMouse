@@ -1,13 +1,13 @@
 # GyroMouse
 
-iPhone als Trackpad, Air-Mouse und Tastatur für den Mac.
+Smartphone als Trackpad, Air-Mouse und Tastatur für den Mac.
 
 - `mac/` – native Menüleisten-App (SwiftUI, Liquid Glass)
 - `web/` – Web-App und Relay (Cloudflare Worker + Durable Object)
 
 Jeder betreibt sein eigenes Relay. Es gibt keinen gemeinsamen Server.
 
-Du brauchst: einen Mac mit macOS 26 oder neuer und Xcode, ein iPhone und ein kostenloses Cloudflare-Konto.
+Du brauchst: einen Mac mit macOS 26 oder neuer und Xcode, ein Smartphone (iPhone; Android sollte gehen, ist aber nicht getestet) und ein kostenloses Cloudflare-Konto.
 
 ## Einrichten
 
@@ -39,8 +39,8 @@ cd GyroMouse/mac
 
 1. Unter Systemeinstellungen → Datenschutz & Sicherheit → **Bedienungshilfen** GyroMouse aktivieren.
 2. Maus-Symbol in der Menüleiste anklicken und die Server-Adresse eintragen.
-3. QR-Code mit der iPhone-Kamera scannen.
-4. Optional in Safari: Teilen → „Zum Home-Bildschirm“.
+3. QR-Code mit der Handy-Kamera scannen.
+4. Optional als App ablegen: in Safari „Teilen“ → „Zum Home-Bildschirm“, in Chrome ⋮ → „Zum Startbildschirm hinzufügen“.
 
 ## Gesten (Trackpad)
 
@@ -53,7 +53,7 @@ cd GyroMouse/mac
 | 3 Finger tippen | Mittelklick |
 | 3 Finger hoch / runter / seitlich | Mission Control / App-Fenster / Space wechseln |
 
-Air Mouse: Fläche halten und das iPhone bewegen, kurz tippen klickt.
+Air Mouse: Fläche halten und das Handy bewegen, kurz tippen klickt.
 
 Unter der Fläche: Wischstreifen für Spaces und Mission Control sowie die Leiste der offenen Apps.
 

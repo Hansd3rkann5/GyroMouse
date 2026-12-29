@@ -61,7 +61,7 @@ struct MenuView: View {
         if model.server == nil { return "Noch kein Server eingetragen" }
         if !model.online { return "Verbinde mit dem Server…" }
         if model.paused { return "Pausiert" }
-        if model.devices.isEmpty { return "Bereit – warte auf dein iPhone" }
+        if model.devices.isEmpty { return "Bereit – warte auf dein Smartphone" }
         return "Verbunden: " + model.devices.joined(separator: ", ")
     }
 
@@ -117,7 +117,7 @@ struct MenuView: View {
                     .padding(10)
                     .background(.white, in: .rect(cornerRadius: 14))
             }
-            Text("Mit der iPhone-Kamera scannen.\nDer Code ist der Schlüssel zu deinem Mac – nicht teilen.")
+            Text("Mit der Handy-Kamera scannen.\nDer Code ist der Schlüssel zu deinem Mac – nicht teilen.")
                 .font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary)
             Button {
                 NSPasteboard.general.clearContents()
