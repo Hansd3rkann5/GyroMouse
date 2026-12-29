@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GyroMouse">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<title>GyroMouse</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div id="app">
+
+<section id="pair" hidden>
+  <img src="/icon.png" alt="" width="96" height="96">
+  <h1>GyroMouse</h1>
+  <p>Klicke am Mac auf das Maus-Symbol in der Menüleiste und scanne den QR-Code mit der Kamera.</p>
+  <form id="pairForm">
+    <input id="pairInput" type="text" placeholder="oder Kopplungslink einfügen" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="submit" class="glass">Koppeln</button>
+  </form>
+  <p id="pairError" class="error" hidden>Das ist kein gültiger Kopplungslink.</p>
+</section>
+
+<div id="main" hidden>
+  <header class="glass">
+    <span id="dot"></span>
+    <span id="status">Verbinde…</span>
+    <span id="latency"></span>
+    <button id="airLock" role="switch" aria-checked="false" hidden>Dauerhaft<i></i></button>
+    <button id="openSettings" class="icon" aria-label="Einstellungen">⚙︎</button>
+  </header>
+  <p id="banner" hidden></p>
+
+  <nav class="glass" id="tabs">
+    <button data-tab="touch" class="on">Trackpad</button>
+    <button data-tab="air">Air Mouse</button>
+    <button data-tab="remote">Steuerung</button>
+  </nav>
+
+  <main>
+    <section data-panel="touch">
+      <div class="row grow">
+        <div id="surface" class="glass surface"><span>1 Finger bewegen · 2 scrollen/rechtsklicken · 3 wischen</span></div>
+        <div class="glass surface scroller"><span>⇅</span></div>
+      </div>
+      <div class="glass surface swipe"><span>◀︎ Spaces wischen ▶︎ · ↑ Mission Control</span></div>
+    </section>
+
+    <section data-panel="air" hidden>
+      <div class="row grow">
+        <div id="airPad" class="glass surface"><span id="airHint">Halten zum Zeigen · Tippen zum Klicken</span></div>
+        <div class="glass surface scroller"><span>⇅</span></div>
+      </div>
+      <div class="glass surface swipe"><span>◀︎ Spaces wischen ▶︎ · ↑ Mission Control</span></div>
+    </section>
+
+    <section data-panel="remote" hidden>
+      <h2>Medien</h2>
+      <div class="grid four">
+        <button class="glass" data-media="prev">⏮︎</button>
+        <button class="glass" data-media="play">⏯︎</button>
+        <button class="glass" data-media="next">⏭︎</button>
+        <button class="glass" data-media="mute">Stumm</button>
+        <button class="glass" data-media="voldown">Leiser</button>
+        <button class="glass" data-media="volup">Lauter</button>
+        <button class="glass" data-media="bridown">☼ −</button>
+        <button class="glass" data-media="briup">☼ +</button>
+      </div>
+      <h2>Präsentation</h2>
+      <div class="grid four">
+        <button class="glass tall" data-key="left">◀︎</button>
+        <button class="glass tall" data-key="right">▶︎</button>
+        <button class="glass tall" data-key="f">Vollbild (F)</button>
+        <button class="glass tall" data-key="escape">Esc</button>
+      </div>
+      <h2>Fenster &amp; System</h2>
+      <div class="grid three">
+        <button class="glass" data-action="missionControl">Mission Control</button>
+        <button class="glass" data-action="spaceLeft">◀︎ Space</button>
+        <button class="glass" data-action="spaceRight">Space ▶︎</button>
+        <button class="glass" data-action="appSwitch">App wechseln</button>
+        <button class="glass" data-action="spotlight">Spotlight</button>
+        <button class="glass" data-action="desktop">Schreibtisch</button>
+        <button class="glass" data-action="closeWindow">Fenster zu</button>
+        <button class="glass" data-action="quitApp">App beenden</button>
+        <button class="glass" data-action="screenshot">Screenshot</button>
+        <button class="glass" data-action="zoomOut">Zoom −</button>
+        <button class="glass" data-action="zoomIn">Zoom +</button>
+        <button class="glass" data-action="lock">Sperren</button>
+      </div>
+      <h2>Bearbeiten</h2>
+      <div class="grid four">
+        <button class="glass" data-action="copy">Kopieren</button>
+        <button class="glass" data-action="paste">Einfügen</button>
+        <button class="glass" data-action="undo">Zurück</button>
+        <button class="glass" data-action="selectAll">Alles</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="apps" class="glass" aria-label="Offene Apps" hidden></div>
+
+  <div id="keys" hidden>
+    <div class="keyrow" id="mods">
+      <button data-mod="cmd">⌘</button><button data-mod="alt">⌥</button><button data-mod="ctrl">⌃</button><button data-mod="shift">⇧</button>
+      <button data-key="escape">esc</button><button data-key="tab">⇥</button><button data-key="backspace">⌫</button><button data-key="enter">↵</button>
+    </div>
+    <div class="keyrow">
+      <button data-key="left">←</button><button data-key="up">↑</button><button data-key="down">↓</button><button data-key="right">→</button>
+      <button data-key="forwarddelete">⌦</button><button data-key="home">↖︎</button><button data-key="end">↘︎</button><button data-key="pageup">⇞</button><button data-key="pagedown">⇟</button>
+    </div>
+    <div class="keyrow">
+      <button data-key="f1">F1</button><button data-key="f2">F2</button><button data-key="f3">F3</button><button data-key="f4">F4</button><button data-key="f5">F5</button><button data-key="f6">F6</button>
+      <button data-key="f7">F7</button><button data-key="f8">F8</button><button data-key="f9">F9</button><button data-key="f10">F10</button><button data-key="f11">F11</button><button data-key="f12">F12</button>
+    </div>
+    <textarea id="field" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Tippen"></textarea>
+  </div>
+
+  <footer>
+    <button class="glass click" data-button="0">Klick</button>
+    <button id="toggleKeys" class="glass" aria-label="Tastatur">⌨︎</button>
+    <button class="glass click" data-button="1">Rechts</button>
+  </footer>
+</div>
+
+<dialog id="sheet">
+  <form method="dialog">
+    <h1>Einstellungen</h1>
+    <label>Zeigertempo <input type="range" data-setting="pointer" min="0.5" max="4" step="0.1"></label>
+    <label>Scrolltempo <input type="range" data-setting="scroll" min="0.4" max="4" step="0.1"></label>
+    <label>Gyro-Empfindlichkeit <input type="range" data-setting="gyro" min="8" max="50" step="1"></label>
+    <label class="check">Natürliches Scrollen <input type="checkbox" data-setting="natural"></label>
+    <label class="check">Tippen zum Klicken <input type="checkbox" data-setting="tapToClick"></label>
+    <p class="hint">Als App nutzen: in Safari „Teilen“ → „Zum Home-Bildschirm“.</p>
+    <button type="button" id="unpair" class="glass wide danger">Mac entkoppeln</button>
+    <button class="glass wide">Fertig</button>
+  </form>
+</dialog>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
